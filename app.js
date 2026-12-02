@@ -13,6 +13,8 @@ let S={stats:{},sessions:[],essays:{},flash:{},cur:null,theme:null};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(S.theme)document.documentElement.dataset.theme=S.theme;
+function applyText(){const r=document.documentElement;if(S.fs)r.dataset.fs=S.fs;else delete r.dataset.fs;if(S.font)r.dataset.font=S.font;else delete r.dataset.font}
+applyText();
 
 /* Leitner box 0..5; 0 = never seen */
 function record(id,ok){
@@ -297,15 +299,20 @@ V.setup=()=>{
   ${window.CESWE_MODE==="artifact"?`<h2>Use it offline</h2><p class="muted">This is the online preview inside Claude. To study with no internet, install the app version or open the offline file (<i>ceswe-reviewer-offline.html</i>) on your device. Progress made here stays in this browser and can't be downloaded from this preview.</p>`:`<h2>Install on this device</h2><div class="notes">${D.INSTALL}</div>`}
   ${deferredPrompt?`<button class="primary" id="inst">Install now</button>`:""}
   <h2>Theme</h2><div class="row wrap">${[["","Match device"],["light","Light"],["dark","Dark"]].map(x=>`<label class="pill"><input type="radio" name="th" value="${x[0]}" ${(S.theme||"")===x[0]?"checked":""}> ${x[1]}</label>`).join("")}</div>
+  <h2>Text size</h2><div class="row wrap">${[["s","Small"],["","Medium"],["l","Large"],["xl","Extra large"]].map(x=>`<label class="pill"><input type="radio" name="fs" value="${x[0]}" ${(S.fs||"")===x[0]?"checked":""}> ${x[1]}</label>`).join("")}</div>
+  <h2>Font style</h2><div class="row wrap">${[["","Standard"],["serif","Book (serif)"],["wide","Wide and clear"]].map(x=>`<label class="pill"><input type="radio" name="ff" value="${x[0]}" ${(S.font||"")===x[0]?"checked":""}> ${x[1]}</label>`).join("")}</div>
+  <p class="small muted">Applies to every screen and is saved on this device.</p>
   ${window.CESWE_MODE==="artifact"?"":`<h2>Backup and move to another device</h2>
   <p class="muted">Your progress is saved only on this device. To carry it to your phone or laptop, download a backup here and load it on the other device.</p>
   <div class="row wrap"><button class="primary" id="exp">Download backup</button><label class="btn">Load backup<input type="file" id="imp" accept="application/json,.json" hidden></label></div>`}
   <h2>Reset</h2><button id="rst" class="danger">Erase all progress on this device</button>
   <p class="small muted">Content version ${D.VERSION} · ${D.ITEMS.length} items. Items are original practice items written for this reviewer; they are not actual CESWE questions.</p>`,"#");
+  document.querySelectorAll("[name=fs]").forEach(r=>r.onchange=()=>{S.fs=r.value||null;applyText();save()});
+  document.querySelectorAll("[name=ff]").forEach(r=>r.onchange=()=>{S.font=r.value||null;applyText();save()});
   document.querySelectorAll("[name=th]").forEach(r=>r.onchange=()=>{S.theme=r.value||null;if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;save()});
   if($("#exp"))$("#exp").onclick=()=>{const b=new Blob([JSON.stringify(Object.assign({app:"ceswe-reviewer",saved:new Date().toISOString()},S))],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ceswe-progress-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()};
   if($("#imp"))$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o.app!=="ceswe-reviewer")throw 0;delete o.app;delete o.saved;S=Object.assign({stats:{},sessions:[],essays:{},flash:{},cur:null},o);save();alertMsg("Backup loaded.");V.setup()}).catch(()=>alertMsg("That file is not a reviewer backup."))};
-  $("#rst").onclick=()=>ask("Erase all progress, essays and mock results on this device?","Erase",()=>{S={stats:{},sessions:[],essays:{},flash:{},cur:null,theme:S.theme};save();alertMsg("Progress erased.")});
+  $("#rst").onclick=()=>ask("Erase all progress, essays and mock results on this device?","Erase",()=>{S={stats:{},sessions:[],essays:{},flash:{},cur:null,theme:S.theme,fs:S.fs,font:S.font};save();alertMsg("Progress erased.")});
   const ib=$("#inst");if(ib)ib.onclick=()=>{deferredPrompt.prompt();deferredPrompt=null;ib.remove()};
 };
 
