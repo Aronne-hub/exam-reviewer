@@ -66,6 +66,7 @@ V.home=()=>{
     <a class="tile" href="#essay"><b>Essay trainer</b><span>Template, prompts, timer and self-check</span></a>
     <a class="tile" href="#flash"><b>Flashcards</b><span>Key terms, laws and theories</span></a>
     <a class="tile" href="#guide"><b>Exam guide</b><span>Format, timing, strategy</span></a>
+    <a class="tile" href="#pray"><b>Prayers</b><span>Prayers for study and exams, and your own intentions</span></a>
   </div>
   <h2>Progress by area</h2>
   <p class="muted small">Bar = share of items you have answered right at least three times in a row. ${seen} of ${tot} items seen.${last?` Last mock: <b>${last.score}%</b> on ${new Date(last.at).toLocaleDateString()}.`:""}</p>
@@ -290,6 +291,31 @@ V.essay=p=>{
   $("#eclear").onclick=()=>ask("Clear this essay text?","Clear",()=>{st.text="";st.sec=0;tx.value="";wc();put()});
 };
 
+/* ---------- prayers ---------- */
+const PRAYERS=[
+ ["Prayer before study","St. Thomas Aquinas, patron of students. Shortened; translated from his Latin <i>Ante Studium</i>.","Ineffable Creator, true source of light and wisdom, pour the ray of Your brightness into the darkness of my mind, and take from me the double darkness of sin and ignorance. You who make eloquent the tongues of little children, teach my tongue and pour the grace of Your blessing on my lips. Give me sharpness to understand, capacity to remember, method and ease in learning, insight in interpreting, and abundant grace in expressing. Guide the beginning of my work, direct its progress, and bring it to completion. Through Christ our Lord. Amen."],
+ ["Prayer to the patron of examinations","St. Joseph of Cupertino struggled in school, yet at his examination he was asked only what he had studied, and he passed.","St. Joseph of Cupertino, you know the fear of an examinee who has studied hard but still feels unready. Pray for me, that God will steady my mind, bring to memory what I have learned, and guide me to the right answers. Help me give my best honestly, and accept the result with faith. Amen."],
+ ["Prayer before studying","","Lord, thank You for this chance to grow and to serve. Open my mind to understand what I read and to remember what I learn. Give me patience when the lessons are hard, and discipline when I am tired. Let this study make me not only a better examinee, but a wiser and more just public servant. Amen."],
+ ["Prayer before the examination","","Lord, I place this examination in Your hands. Calm my heart and clear my mind. Help me read each question carefully, recall what I have studied, and answer with honesty and confidence. Whatever the result, let me give my best and trust in Your plan for me. Amen."],
+ ["Prayer after the examination","","Lord, thank You for carrying me through this examination. I offer You the effort I gave and the result still to come. If I pass, keep me humble and faithful to those I will lead. If I fall short, give me the courage to rise and try again. Amen."]
+];
+V.pray=()=>{
+  S.prayers=S.prayers||[];
+  const list=()=>S.prayers.length?S.prayers.slice().reverse().map(p=>`<div class="card pi${p.done?" done":""}"><p>${esc(p.t)}</p><p class="small muted">${new Date(p.at).toLocaleDateString()}${p.done?" · Answered 🙏 "+new Date(p.done).toLocaleDateString():""}</p><div class="row wrap"><button data-pa="ans" data-id="${p.at}">${p.done?"Mark not yet answered":"Answered 🙏"}</button><button data-pa="del" data-id="${p.at}">Delete</button></div></div>`).join(""):`<p class="muted">No intentions yet. Write your first one above.</p>`;
+  shell("Prayers",`<p class="lede">Pause, pray and trust. Study hard, and leave the rest to God.</p>
+  <blockquote class="verse">“In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God.”<br><span class="small muted">Philippians 4:6</span></blockquote>
+  ${PRAYERS.map(p=>`<details class="card prayer"><summary><b>${p[0]}</b></summary>${p[1]?`<p class="small muted">${p[1]}</p>`:""}<p>${p[2]}</p></details>`).join("")}
+  <h2>My prayer intentions</h2>
+  <p class="small muted">Private. Saved only on this device; nobody else can see them.</p>
+  <textarea id="ptx" class="ptx" placeholder="Write your prayer intention, e.g. Lord, help me pass the CESWE." maxlength="1000"></textarea>
+  <div class="row"><button class="primary" id="padd">Save intention</button></div>
+  <div id="plist">${list()}</div>`,"#");
+  $("#padd").onclick=()=>{const t=$("#ptx").value.trim();if(!t)return;S.prayers.push({t,at:Date.now()});save();$("#ptx").value="";$("#plist").innerHTML=list();alertMsg("Intention saved.")};
+  $("#plist").onclick=e=>{const b=e.target.closest("[data-pa]");if(!b)return;const p=S.prayers.find(x=>String(x.at)===b.dataset.id);if(!p)return;
+    if(b.dataset.pa==="ans"){p.done=p.done?null:Date.now();save();$("#plist").innerHTML=list()}
+    else ask("Delete this prayer intention?","Delete",()=>{S.prayers=S.prayers.filter(x=>x!==p);save();$("#plist").innerHTML=list()})};
+};
+
 /* ---------- guide ---------- */
 V.guide=()=>shell("Exam guide",`<article class="notes">${D.GUIDE}</article>`,"#");
 
@@ -312,7 +338,7 @@ V.setup=()=>{
   document.querySelectorAll("[name=th]").forEach(r=>r.onchange=()=>{S.theme=r.value||null;if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;save()});
   if($("#exp"))$("#exp").onclick=()=>{const b=new Blob([JSON.stringify(Object.assign({app:"ceswe-reviewer",saved:new Date().toISOString()},S))],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ceswe-progress-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()};
   if($("#imp"))$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o.app!=="ceswe-reviewer")throw 0;delete o.app;delete o.saved;S=Object.assign({stats:{},sessions:[],essays:{},flash:{},cur:null},o);save();alertMsg("Backup loaded.");V.setup()}).catch(()=>alertMsg("That file is not a reviewer backup."))};
-  $("#rst").onclick=()=>ask("Erase all progress, essays and mock results on this device?","Erase",()=>{S={stats:{},sessions:[],essays:{},flash:{},cur:null,theme:S.theme,fs:S.fs,font:S.font};save();alertMsg("Progress erased.")});
+  $("#rst").onclick=()=>ask("Erase all progress, essays and mock results on this device?","Erase",()=>{S={stats:{},sessions:[],essays:{},flash:{},cur:null,theme:S.theme,fs:S.fs,font:S.font,prayers:S.prayers};save();alertMsg("Progress erased.")});
   const ib=$("#inst");if(ib)ib.onclick=()=>{deferredPrompt.prompt();deferredPrompt=null;ib.remove()};
 };
 

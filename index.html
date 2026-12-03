@@ -121,6 +121,8 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600}
 .fc .side{font-family:var(--mono);font-size:0.6875rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .fc .front{font-weight:600}
 .prompt{font-family:var(--display);font-size:1.25rem;margin:4px 0}
+textarea.ptx{min-height:6rem}
+details.prayer summary{cursor:pointer}details.prayer p{line-height:1.7}.verse{margin:1rem 0;padding:0.75rem 1rem;border-left:3px solid var(--accent);font-style:italic}.pi.done p:first-child{opacity:0.75}
 textarea{width:100%;min-height:50vh;font:inherit;font-size:1rem;line-height:1.6;padding:14px;border-radius:10px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink)}
 .ask{position:fixed;inset:0;z-index:60;background:rgba(10,15,25,.45);display:grid;place-items:center;padding:16px}.ask .card{max-width:420px;width:100%}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:10px 18px;border-radius:999px;font-size:0.875rem;z-index:50;max-width:90vw}
@@ -130,7 +132,7 @@ textarea{width:100%;min-height:50vh;font:inherit;font-size:1rem;line-height:1.6;
 </head>
 <body>
 <nav class="tabs" aria-label="Main"><div class="in">
-<a href="#">Home</a><a href="#practice">Practice</a><a href="#mock">Mock exam</a><a href="#review">Review</a><a href="#essay">Essay</a><a href="#flash">Flashcards</a><a href="#guide">Guide</a><a href="#setup">Settings</a>
+<a href="#">Home</a><a href="#practice">Practice</a><a href="#mock">Mock exam</a><a href="#review">Review</a><a href="#essay">Essay</a><a href="#flash">Flashcards</a><a href="#guide">Guide</a><a href="#pray">Prayers</a><a href="#setup">Settings</a>
 </div></nav>
 <main class="page" id="view"></main>
 <div id="toast" role="status" hidden></div>
