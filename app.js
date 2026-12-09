@@ -130,9 +130,12 @@ V.mock=()=>{
    <label class="pill"><input type="radio" name="o" value="unseen"> Prefer items I haven't seen</label></div></fieldset>
   <p class="small muted">Tip from review centers: go in order, skip hard items and come back, and never leave a blank at the end. The essay is practiced separately in the Essay trainer.</p>
   <button class="primary big" type="submit">Start mock exam</button></form>
+  ${ptSets().length?`<h2>My practice tests</h2><p class="small muted">Full papers in their original order, timed at 40 seconds an item.</p><div class="row wrap">${ptSets().map(t=>`<button class="pill pt" data-pt="${t.p}">${t.p.replace("PT","Practice Test ")}: ${t.ids.length} items, ${Math.round(t.ids.length*40/60)} min</button>`).join("")}</div>`:""}
   ${histTable()}`,"#");
+  document.querySelectorAll("button.pt").forEach(b=>b.onclick=()=>{const t=ptSets().find(x=>x.p===b.dataset.pt);startRun({kind:"mock",ids:t.ids,mode:"exam",timed:true})});
   $("#mf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);startRun({kind:"mock",n:+f.get("n"),mode:"exam",order:f.get("o")==="unseen"?"unseen":"random",timed:true})};
 };
+function ptSets(){const m={};D.ITEMS.forEach(i=>{const p=(i.id.match(/^(PT\d+)-/)||[])[1];if(p)(m[p]=m[p]||[]).push(i.id)});return Object.keys(m).sort().map(p=>({p,ids:m[p]}))}
 function histTable(){
   const m=S.sessions.filter(x=>x.kind==="mock").slice(-8).reverse();if(!m.length)return"";
   return`<h2>Past mock exams</h2><div class="tbl"><table><thead><tr><th>Date</th><th>Items</th><th>Score</th><th>Time</th><th>Weakest area</th></tr></thead><tbody>${m.map(x=>{const w=Object.entries(x.by||{}).sort((p,q)=>p[1]-q[1])[0];return`<tr><td>${new Date(x.at).toLocaleDateString()}</td><td>${x.n}</td><td>${x.score}%</td><td>${fmt(x.sec)}</td><td>${w?areaName(w[0])+" ("+w[1]+"%)":""}</td></tr>`}).join("")}</tbody></table></div>`;
